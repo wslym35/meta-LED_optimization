@@ -1,5 +1,32 @@
+# Data and archived experiments (kept in Dropbox only)
 results/
-LumRCWA/fields.mat 
-__pycache__/
 with-ribbon-placement-error/
-*.pyc 
+LumRCWA/fields.mat
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Claude Code local state (worktrees, scheduler locks)
+.claude/
+
+# Scratch output and logs
+*.log
+slurm-*.out
+*.out
+*.err
+
+# Binary data / checkpoints
+*.npy
+*.npz
+*.spydata
+*checkpoint*.json
+
+# Dropbox, editor, OS noise
+*conflicted copy*
+.dropbox*
+.DS_Store
+*.swp
+.ipynb_checkpoints/
+.vscode/
+.spyproject/
