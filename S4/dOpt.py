@@ -576,7 +576,7 @@ params_2d['layer-epsilons'] = [( #sapp, GaN, ITO, air @ 480 nm
 
 # Larry's dual-pol optimized metasurface
 params_2d['wavelength'] = 0.540 # MUST CHANGE INDICES AS WELL (coded after opt. loop) 
-params_2d['layer-count'] = 3 
+params_2d['layer-count'] = 3
 params_2d['layer-names'] = ['sapp', 'GaN', 'air'] # reciprocity plane waves are incident from first layer 
 params_2d['layer-thicknesses'] = [0, 0.996, 0] # GaN thickness can be variable param 
 params_2d['layer-materials'] = ['c-sapp', 'c-GaN', 'vac']
@@ -727,46 +727,46 @@ QW_depth = 0.996 - (0.120 + 0.003) # measured from first layer (sapp.)
 
 #params_2d['wavelength'] = 0.530 
 
-# =============================================================================
-# # Plot at QW depth 
-# tic = time.time() 
-# I = directivity.plot_at_QWz_2d(makeS4structure.struct_2d(params_2d), params_2d, QW_depth, correct_apod=True)
-# toc = time.time() 
-# print('Total time: ' + str(toc - tic))
-# =============================================================================
+# Plot at QW depth 
+tic = time.time() 
+I = directivity.plot_at_QWz_2d(makeS4structure.struct_2d(params_2d), params_2d, QW_depth, correct_apod=True)
+toc = time.time() 
+print('Total time: ' + str(toc - tic))
 
-# Plot multiple emission wavelengths
-weights = [                              [0.468, 0.52], [0.469, 0.59], [0.470, 0.65],
-           [0.471, 0.72], [0.472, 0.79], [0.473, 0.85], [0.474, 0.91], [0.475, 0.96],
-           [0.476, 0.99], [0.477, 1.00], [0.478, 1.00], [0.479, 0.98], [0.480, 0.95], 
-           [0.481, 0.91], [0.482, 0.87], [0.483, 0.82], [0.484, 0.78], [0.485, 0.73], 
-           [0.486, 0.68], [0.487, 0.63], [0.488, 0.59], [0.489, 0.55], [0.490, 0.51] 
-           ] # Generated from 2026-01-07 data 
 # =============================================================================
-# spectral_FWHM = 0.010 
-# wavelength_range = np.arange(params_2d['wavelength'] - spectral_FWHM/2, params_2d['wavelength'] + spectral_FWHM/2, 0.001)
-# weights = np.stack((wavelength_range, np.exp(-(wavelength_range - params_2d['wavelength'])**2 / (spectral_FWHM**2 / (4*np.log(2))) )), axis=1)
+# # Plot multiple emission wavelengths
+# weights = [                              [0.468, 0.52], [0.469, 0.59], [0.470, 0.65],
+#            [0.471, 0.72], [0.472, 0.79], [0.473, 0.85], [0.474, 0.91], [0.475, 0.96],
+#            [0.476, 0.99], [0.477, 1.00], [0.478, 1.00], [0.479, 0.98], [0.480, 0.95], 
+#            [0.481, 0.91], [0.482, 0.87], [0.483, 0.82], [0.484, 0.78], [0.485, 0.73], 
+#            [0.486, 0.68], [0.487, 0.63], [0.488, 0.59], [0.489, 0.55], [0.490, 0.51] 
+#            ] # Generated from 2026-01-07 data 
+# # =============================================================================
+# # spectral_FWHM = 0.010 
+# # wavelength_range = np.arange(params_2d['wavelength'] - spectral_FWHM/2, params_2d['wavelength'] + spectral_FWHM/2, 0.001)
+# # weights = np.stack((wavelength_range, np.exp(-(wavelength_range - params_2d['wavelength'])**2 / (spectral_FWHM**2 / (4*np.log(2))) )), axis=1)
+# # =============================================================================
+# run = False 
+# if run: 
+#     input('You sure you want to recalculate everything?') 
+#     I_total = 0 
+#     for w in weights:
+#         print('Calculating wavelength' + str(w[0]))
+#         params_2d['wavelength'] = w[0] 
+#         I_total += w[1] * directivity.plot_at_QWz_2d(makeS4structure.struct_2d(params_2d), params_2d, QW_depth, correct_apod=True)['dual']
+# 
+# # Plot emission profile across spectral FWHM
+# import matplotlib.pyplot as plt  
+# kx_range = [-1.3, 1.3] 
+# ky_range = [-1.3, 1.3] 
+# plt.imshow(I_total.T, extent = [kx_range[0], kx_range[-1], ky_range[0], ky_range[-1]], cmap = 'inferno')
+# plt.xlabel('$k_x$/$k_0$')
+# plt.ylabel('$k_y$/$k_0$')
+# plt.title('dual-pol emissions from QW depth ' + str(QW_depth) + ' um \n Emission across spectral FWHM \n Etch damage = 10 nm')
+# plt.colorbar() 
+# plt.show() 
+# 
 # =============================================================================
-run = False 
-if run: 
-    input('You sure you want to recalculate everything?') 
-    I_total = 0 
-    for w in weights:
-        print('Calculating wavelength' + str(w[0]))
-        params_2d['wavelength'] = w[0] 
-        I_total += w[1] * directivity.plot_at_QWz_2d(makeS4structure.struct_2d(params_2d), params_2d, QW_depth, correct_apod=True)['dual']
-
-# Plot emission profile across spectral FWHM
-import matplotlib.pyplot as plt  
-kx_range = [-1.3, 1.3] 
-ky_range = [-1.3, 1.3] 
-plt.imshow(I_total.T, extent = [kx_range[0], kx_range[-1], ky_range[0], ky_range[-1]], cmap = 'inferno')
-plt.xlabel('$k_x$/$k_0$')
-plt.ylabel('$k_y$/$k_0$')
-plt.title('dual-pol emissions from QW depth ' + str(QW_depth) + ' um \n Emission across spectral FWHM \n Etch damage = 10 nm')
-plt.colorbar() 
-plt.show() 
-
 # =============================================================================
 # # Check sensitivity to ITO thickness
 # for ITO in [0.140]:

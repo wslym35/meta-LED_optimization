@@ -7,11 +7,14 @@ Created on Fri Jun  7 13:14:19 2024
 """
 
 #import S4 
-import numpy as np 
-import makeS4structure as makeS4 
+import numpy as np
+if not hasattr(np, "trapz"):  # np.trapz removed in numpy>=2.0, renamed to np.trapezoid
+    np.trapz = np.trapezoid
+import makeS4structure as makeS4
 import matplotlib.pyplot as plt
-#import multiprocessing as mp 
-import gc 
+import multiprocessing as mp
+import sys
+import gc
 
 NA = 1.3 # Limit of objective collection 
 
@@ -278,7 +281,7 @@ def D_z_2d(sim, params, QW_z_range):
                 if (np.sqrt(kx[r,c]**2 + ky[r,c]**2)) > NA: # If outside objective collection region  
                     row.append(1) 
                 else:
-                    row.append(1/np.cos(np.sqrt(kx[r,c]**2 + ky[r,c]**2) / n_measure * np.pi/2))
+                    row.append(1/np.sqrt(1 - (np.sqrt(kx[r,c]**2 + ky[r,c]**2) / n_measure)**2))
             apod.append(row) 
         apod = np.array(apod)     
         I_kx_ky_z *= apod[:,:,None] # Verified visually 2024-09-24 
@@ -346,7 +349,7 @@ def plot_at_QWz_2d(sim, params, QW_z, correct_apod):
                     if (np.sqrt(kx[r,c]**2 + ky[r,c]**2)) > NA: # If outside objective collection region  
                         row.append(1) 
                     else:
-                        row.append(1/np.cos(np.sqrt(kx[r,c]**2 + ky[r,c]**2) / n_measure * np.pi/2))
+                        row.append(1/np.sqrt(1 - (np.sqrt(kx[r,c]**2 + ky[r,c]**2) / n_measure)**2))
                 apod.append(row) 
             apod = np.array(apod) 
             
@@ -389,9 +392,141 @@ def plot_at_QWz_2d(sim, params, QW_z, correct_apod):
     plt.xlabel('$k_x$/$k_0$')
     plt.ylabel('$k_y$/$k_0$')
     plt.title('dual-pol emissions from QW depth ' + str(QW_z) + ' um \n D = ' + str(np.round(D,2)))
-    plt.colorbar() 
-    plt.show() 
-    return I 
+    plt.colorbar()
+    plt.show()
+    return I
+
+
+# =============================================================================
+# Multiprocessing-parallel version of plot_at_QWz_2d -- same math (single
+# fixed QW_z, corrected apodization), just fanned out across a process Pool
+# since a full production-scale mesh (Fourier-N=300, reciprocity-N=26 -> a
+# ~1458-point (kx,ky,pol) mesh) is too slow serially (~5hr at N=300 based on
+# per-point timings measured elsewhere in this project). Mirrors the
+# _mp_worker_init/_mp_worker_emission pattern from symmetric_notch_dOpt.py's
+# D_z_2d_symmetric_mp, but built on makeS4.struct_2d (general ribbon+notch,
+# works fine with notch-count=0 for plain ribbons) instead of
+# struct_2d_symmetric_notch (bilateral-notch-specific), for designs from the
+# original dOpt.py/makeS4structure.py framework that predate the
+# symmetric-notch/multi-QW redesign (2026-09-08).
+
+_mp_qwz_sim = None
+_mp_qwz_params = None
+_mp_qwz_QW_xy = None
+
+
+def _mp_qwz_worker_init(params):
+    global _mp_qwz_sim, _mp_qwz_params, _mp_qwz_QW_xy
+    _mp_qwz_params = params
+    _mp_qwz_sim = makeS4.struct_2d(params)
+    _mp_qwz_QW_xy = QW_xy_2d(_mp_qwz_sim, params)
+
+
+def _mp_qwz_worker_emission(task):
+    kx, ky, pol, QW_z = task
+    return emission_k_2d(_mp_qwz_sim, _mp_qwz_params, _mp_qwz_QW_xy, [QW_z], kx, ky, pol)[0]
+
+
+def plot_at_QWz_2d_mp(params, QW_z, n_workers=None, save_dir=None, label=''):
+    """
+    Same result/math as plot_at_QWz_2d(struct_2d(params), params, QW_z,
+    correct_apod=True), but evaluates the (kx, ky, pol) grid across a
+    multiprocessing.Pool. save_dir: if given, saves '<label>_<pol>.png' /
+    '<label>_dual.png' via the non-interactive Agg backend instead of
+    plt.show() (e.g. running headless via sbatch on Pod).
+    """
+    import matplotlib
+    if save_dir is not None:
+        matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+
+    if np.size(params['layer-epsilons'][0]) == 1:
+        n_measure = np.sqrt(np.real(params['layer-epsilons'][0]))
+    else:
+        n_measure = np.sqrt(np.real(rms(params['layer-epsilons'][0][0][0], params['layer-epsilons'][0][1][1], params['layer-epsilons'][0][2][2])))
+
+    k_inplane = np.linspace(-NA, +NA, params['reciprocity-N'])
+    target_k = params['target-k']
+    kx_range = np.insert(k_inplane, np.searchsorted(k_inplane, target_k[0]), target_k[0])
+    ky_range = np.insert(k_inplane, np.searchsorted(k_inplane, target_k[1]), target_k[1])
+    ky, kx = np.meshgrid(ky_range, kx_range)
+
+    tasks = []
+    for pol in params['polarization']:
+        for r in range(len(kx_range)):
+            for c in range(len(ky_range)):
+                tasks.append((kx[r, c], ky[r, c], pol, QW_z))
+
+    try:
+        mp.set_start_method('fork')
+    except RuntimeError:
+        if mp.get_start_method() == 'spawn':
+            print('Somehow the start method got set to spawn. Please restart the kernel.')
+            sys.exit()
+    if n_workers is None:
+        n_workers = max(1, mp.cpu_count() - 1)
+    pool = mp.Pool(processes=n_workers, initializer=_mp_qwz_worker_init, initargs=(params,))
+    try:
+        flat_results = pool.map(_mp_qwz_worker_emission, tasks)
+    finally:
+        pool.close()
+        pool.join()
+
+    n_r, n_c = len(kx_range), len(ky_range)
+    tk_r = np.where(kx_range == target_k[0])[0][0]
+    tk_c = np.where(ky_range == target_k[1])[0][0]
+
+    I = {'dual': 0}
+    D = {}
+    idx = 0
+    for pol in params['polarization']:
+        I_kx_ky = np.array(flat_results[idx: idx + n_r * n_c]).reshape(n_r, n_c)
+        idx += n_r * n_c
+
+        apod = np.ones((n_r, n_c))
+        for r in range(n_r):
+            for c in range(n_c):
+                kpar = np.sqrt(kx[r, c] ** 2 + ky[r, c] ** 2)
+                if kpar <= NA:
+                    apod[r, c] = 1 / np.sqrt(1 - (kpar / n_measure) ** 2)
+        I_kx_ky *= apod
+
+        I_target = I_kx_ky[tk_r, tk_c]
+        I_avg = np.trapz(np.trapz(I_kx_ky, x=kx_range, axis=0) / (kx_range[-1] - kx_range[0]), x=ky_range, axis=0) / (ky_range[-1] - ky_range[0])
+        I_avg *= np.size(I_kx_ky) / np.size(I_kx_ky[np.nonzero(I_kx_ky)])
+        D[pol] = I_target / I_avg
+
+        I['dual'] += I_kx_ky
+
+        plt.clf()
+        fig, ax = plt.subplots()
+        im = ax.imshow((I_kx_ky / np.max(I_kx_ky)).T, extent=[kx_range[0], kx_range[-1], ky_range[0], ky_range[-1]], cmap='inferno')
+        ax.set_xlabel('$k_x$/$k_0$')
+        ax.set_ylabel('$k_y$/$k_0$')
+        ax.set_title(pol + f'-pol emissions from QW depth {QW_z} um\nD = {D[pol]:.3f}')
+        plt.colorbar(im)
+        if save_dir is not None:
+            plt.savefig(f'{save_dir}/{label}_{pol}.png', dpi=300, bbox_inches='tight')
+        else:
+            plt.show()
+
+    D_dual = D['s'] + D['p'] - np.abs(D['s'] - D['p'])  # Larry's dual-pol D
+    I_dual = I['dual'] / np.max(I['dual'])
+
+    plt.clf()
+    fig, ax = plt.subplots()
+    im = ax.imshow(I_dual.T, extent=[kx_range[0], kx_range[-1], ky_range[0], ky_range[-1]], cmap='inferno')
+    ax.set_xlabel('$k_x$/$k_0$')
+    ax.set_ylabel('$k_y$/$k_0$')
+    ax.set_title(f'dual-pol emissions from QW depth {QW_z} um\nD = {D_dual:.3f} (D_s={D["s"]:.3f}, D_p={D["p"]:.3f})')
+    plt.colorbar(im)
+    if save_dir is not None:
+        plt.savefig(f'{save_dir}/{label}_dual.png', dpi=300, bbox_inches='tight')
+    else:
+        plt.show()
+
+    return D, D_dual
+
 
 # =============================================================================
 # def emission_k_1d(sim, params, QW_z_range, kx):
