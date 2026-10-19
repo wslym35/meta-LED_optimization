@@ -30,7 +30,8 @@ that yet.
 The geometry — positions, widths, depths (all in the tens-to-hundreds-of-nm range) — is treated
 as a continuous design space and searched over automatically. Every candidate design is
 fabrication-aware: geometric constraints enforce realistic minimum trench/mesa/wall widths
-(~50-100 nm) so the optimizer can't propose something impossible to fabricate.
+(50 nm in the vertical-wall run, 55 nm in the sloped-sidewall run) so the optimizer can't
+propose something impossible to fabricate.
 
 This repository contains **two independent implementations of the same design method**, built
 around different Maxwell solvers (see [Repository structure](#repository-structure)):
@@ -78,11 +79,44 @@ calls (S4's Python bindings otherwise leak memory over long optimization runs) �
 not a parallelization strategy. `LumRCWA/` does not need this, since it reuses a single
 long-lived Lumerical session (`lumapi`) across trials instead.
 
+## Current status
+
+The `S4/` side has moved well past the original single-ribbon search. All of this runs on UCSB's
+"Pod" SLURM cluster; see [Running on a cluster](#running-on-a-cluster).
+
+1. **Symmetric-notch production run (vertical walls).** 2 ribbons, 2 shared notches, variable etch
+   depth into a fixed 2.500 µm GaN stack, 3 fixed quantum wells, 11 free parameters, 440 trials
+   (110 Sobol + 330 BoTorch). The winner, **trial 394**, reaches D<sub>dual</sub> = 7.83 at
+   Fourier order N = 500. Re-validating the top 10 at N = 500 reshuffled the N = 300 ranking by up
+   to 15%, which is why the search and validation fidelities differ.
+2. **Fabrication tolerance of trial 394.** A one-at-a-time ±5 nm sweep over all 11 parameters and
+   a 20-draw Monte-Carlo run over the five most sensitive ones. The two ribbon widths dominate
+   (about -28% for a 5 nm shrink); under random ±5 nm error the mean loss is about 10% and the
+   worst draw about 26%.
+3. **Sloped etch sidewalls.** `S4/symmetric_notch_dOpt.py` can now taper every etched edge
+   (ribbons, mesa, notch end-walls) linearly from the top surface to the etch floor, at a fixed
+   angle (`sidewall-wall`, `sidewall-nstep`; off by default, so vertical-wall results reproduce
+   exactly). Re-evaluating trial 394 with a ~2.9° taper dropped D<sub>dual</sub> by 82% and broke
+   the on-axis lobe into off-axis side lobes. The vertical-wall optimum therefore says little
+   about an as-fabricated device. The trusted slope is 2.3° off vertical.
+4. **Sloped re-optimization (in progress).** A fresh Sobol→BoTorch search with the taper built into
+   every trial: fixed 2.3° slope, 55 nm minimum feature, N = 300 and `nstep` 8-equivalent slicing
+   (checked for convergence first), followed by a top-12 re-validation at N = 500 and the same
+   OAT / Monte-Carlo tolerance study. As of 2026-10-19 the best D<sub>dual</sub> is about 3.1, well
+   below the vertical-wall 7.8, as expected for a more physical model.
+
+Run outputs (`results/`) are deliberately not tracked in git; the scripts and notes are.
+`CLAUDE.md` holds the cluster build recipe, the gotchas found along the way, and a dated log.
+
 ## Repository structure
 
 | Path | Contents |
 | --- | --- |
 | `S4/` | RCWA implementation on the open-source S4 solver: structure builder (`makeS4structure.py`), reciprocity/figure-of-merit code (`directivity.py`), the Ax optimization driver (`dOpt.py`), design-variable and constraint definitions (`vars_and_constraints.py`), and supporting plotting/analysis scripts. Ribbon+notch geometry only. |
+| `S4/symmetric_notch_dOpt.py` | The current S4 design code: two-ribbon / shared-notch structure, 3-QW weighted figure of merit, parallel (`multiprocessing`) k-mesh evaluation, and the optional sloped-sidewall model. |
+| `S4/D_opt_symmetric_production.*`, `S4/Fourier_N_convergence_symmetric_notch_*` | Vertical-wall production run and the Fourier-order convergence sweeps (`.py` driver + `.sbatch` job script). |
+| `S4/validate_top10_N500.*`, `S4/plot_*heatmap*`, `S4/sensitivity_trial394_*`, `S4/make_fab_tolerance_figures.py` | N = 500 validation, best-trial emission heatmaps, and the trial-394 OAT / Monte-Carlo tolerance study. |
+| `S4/sloped_*`, `S4/D_opt_sloped_production.*`, `S4/preflight_*`, `S4/validate_sloped_top12_N500.*`, `S4/sensitivity_sloped_*`, `S4/analyze_sloped_run.py` | Sloped-sidewall work: staircase-convergence checks, the re-optimization run, pre-flight gates, top-12 validation, and the sloped tolerance study. |
 | `LumRCWA/nanonotches/` | The same ribbon+notch geometry, on Lumerical's RCWA solver instead of S4 (`directivity.py`, `dOpt.py`, `plotting_optimization_results.py`). |
 | `LumRCWA/nanoholes_or_planarized-pillars/` | An alternate geometry — a periodic array of etched holes or standing pillars instead of ribbons — switched via a `params['geometry']` flag (`'holes'` or `'pillars'`), same Lumerical-solver / Ax-driven pipeline otherwise. |
 | `LumRCWA/convergence-testing/` | A numerical-convergence study sweeping Fourier order, xy mesh, z mesh, and k-space mesh resolution against runtime and computed directivity, to choose settings that are accurate but not needlessly slow. |
@@ -109,6 +143,15 @@ Note that `S4/` and `LumRCWA/` were developed against different versions of the 
 (`ax.modelbridge.*` in `S4/dOpt.py` vs. the newer `ax.generation_strategy`/`ax.adapter.*` in
 `LumRCWA/*/dOpt.py`) — if you need to run both backends, you may need separate environments
 with different `ax-platform` versions rather than one shared install.
+
+### Running on a cluster
+
+The production and sweep scripts are batch jobs, not interactive. Each `.py` driver has a matching
+`.sbatch` file written for UCSB's Pod cluster: a single task with `--cpus-per-task` set to the
+worker count (not `--ntasks-per-node`, which launches independent copies), and any script that calls
+`FoM_2d_symmetric` directly must set `params['n-workers']` explicitly. The conda environment, S4
+build flags and the other gotchas are in `CLAUDE.md`. Optimization runs checkpoint after every trial
+and resume if resubmitted.
 
 ## Usage
 
