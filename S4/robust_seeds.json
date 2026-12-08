@@ -1,0 +1,218 @@
+[
+ {
+  "trial": 428,
+  "N500_D_dual_2p3": 4.656958268787804,
+  "search_D_2p3": 4.6994095791,
+  "params": {
+   "period-0": 0.793,
+   "period-1": 0.91,
+   "ribbon-centers-0": 0.103,
+   "ribbon-widths-0": 0.119,
+   "ribbon-centers-1": 0.502,
+   "ribbon-widths-1": 0.11,
+   "notch-centers-0": 0.231,
+   "notch-widths-0": 0.276,
+   "notch-centers-1": 0.688,
+   "notch-widths-1": 0.256,
+   "etched-GaN-thickness": 0.674
+  }
+ },
+ {
+  "trial": 421,
+  "N500_D_dual_2p3": 4.648770336333845,
+  "search_D_2p3": 4.6900481401,
+  "params": {
+   "period-0": 0.792,
+   "period-1": 0.91,
+   "ribbon-centers-0": 0.102,
+   "ribbon-widths-0": 0.12,
+   "ribbon-centers-1": 0.5,
+   "ribbon-widths-1": 0.11,
+   "notch-centers-0": 0.23,
+   "notch-widths-0": 0.276,
+   "notch-centers-1": 0.683,
+   "notch-widths-1": 0.259,
+   "etched-GaN-thickness": 0.673
+  }
+ },
+ {
+  "trial": 402,
+  "N500_D_dual_2p3": 4.644525736903168,
+  "search_D_2p3": 4.6659902587,
+  "params": {
+   "period-0": 0.792,
+   "period-1": 0.91,
+   "ribbon-centers-0": 0.102,
+   "ribbon-widths-0": 0.12,
+   "ribbon-centers-1": 0.502,
+   "ribbon-widths-1": 0.11,
+   "notch-centers-0": 0.234,
+   "notch-widths-0": 0.281,
+   "notch-centers-1": 0.693,
+   "notch-widths-1": 0.246,
+   "etched-GaN-thickness": 0.671
+  }
+ },
+ {
+  "trial": 401,
+  "N500_D_dual_2p3": 4.627670970406484,
+  "search_D_2p3": 4.6963459355,
+  "params": {
+   "period-0": 0.792,
+   "period-1": 0.91,
+   "ribbon-centers-0": 0.103,
+   "ribbon-widths-0": 0.118,
+   "ribbon-centers-1": 0.502,
+   "ribbon-widths-1": 0.11,
+   "notch-centers-0": 0.234,
+   "notch-widths-0": 0.279,
+   "notch-centers-1": 0.693,
+   "notch-widths-1": 0.253,
+   "etched-GaN-thickness": 0.67
+  }
+ },
+ {
+  "trial": 422,
+  "N500_D_dual_2p3": 4.6106478431371425,
+  "search_D_2p3": 4.644860621,
+  "params": {
+   "period-0": 0.792,
+   "period-1": 0.911,
+   "ribbon-centers-0": 0.103,
+   "ribbon-widths-0": 0.121,
+   "ribbon-centers-1": 0.501,
+   "ribbon-widths-1": 0.112,
+   "notch-centers-0": 0.231,
+   "notch-widths-0": 0.283,
+   "notch-centers-1": 0.68,
+   "notch-widths-1": 0.258,
+   "etched-GaN-thickness": 0.672
+  }
+ },
+ {
+  "trial": 420,
+  "N500_D_dual_2p3": 4.607109661477337,
+  "search_D_2p3": 4.6650943494,
+  "params": {
+   "period-0": 0.792,
+   "period-1": 0.911,
+   "ribbon-centers-0": 0.103,
+   "ribbon-widths-0": 0.119,
+   "ribbon-centers-1": 0.504,
+   "ribbon-widths-1": 0.11,
+   "notch-centers-0": 0.23,
+   "notch-widths-0": 0.283,
+   "notch-centers-1": 0.683,
+   "notch-widths-1": 0.255,
+   "etched-GaN-thickness": 0.673
+  }
+ },
+ {
+  "trial": 438,
+  "N500_D_dual_2p3": 4.606778150411504,
+  "search_D_2p3": 4.6468833011,
+  "params": {
+   "period-0": 0.793,
+   "period-1": 0.912,
+   "ribbon-centers-0": 0.102,
+   "ribbon-widths-0": 0.117,
+   "ribbon-centers-1": 0.502,
+   "ribbon-widths-1": 0.11,
+   "notch-centers-0": 0.23,
+   "notch-widths-0": 0.274,
+   "notch-centers-1": 0.689,
+   "notch-widths-1": 0.254,
+   "etched-GaN-thickness": 0.673
+  }
+ },
+ {
+  "trial": 434,
+  "N500_D_dual_2p3": 4.6044843191144285,
+  "search_D_2p3": 4.663059026,
+  "params": {
+   "period-0": 0.792,
+   "period-1": 0.91,
+   "ribbon-centers-0": 0.103,
+   "ribbon-widths-0": 0.118,
+   "ribbon-centers-1": 0.505,
+   "ribbon-widths-1": 0.11,
+   "notch-centers-0": 0.231,
+   "notch-widths-0": 0.279,
+   "notch-centers-1": 0.687,
+   "notch-widths-1": 0.255,
+   "etched-GaN-thickness": 0.673
+  }
+ },
+ {
+  "trial": 430,
+  "N500_D_dual_2p3": 4.597162176328998,
+  "search_D_2p3": 4.6612302848,
+  "params": {
+   "period-0": 0.793,
+   "period-1": 0.91,
+   "ribbon-centers-0": 0.103,
+   "ribbon-widths-0": 0.119,
+   "ribbon-centers-1": 0.503,
+   "ribbon-widths-1": 0.11,
+   "notch-centers-0": 0.233,
+   "notch-widths-0": 0.283,
+   "notch-centers-1": 0.687,
+   "notch-widths-1": 0.257,
+   "etched-GaN-thickness": 0.673
+  }
+ },
+ {
+  "trial": 437,
+  "N500_D_dual_2p3": 4.592067160635194,
+  "search_D_2p3": 4.6397133763,
+  "params": {
+   "period-0": 0.794,
+   "period-1": 0.911,
+   "ribbon-centers-0": 0.103,
+   "ribbon-widths-0": 0.118,
+   "ribbon-centers-1": 0.502,
+   "ribbon-widths-1": 0.11,
+   "notch-centers-0": 0.229,
+   "notch-widths-0": 0.281,
+   "notch-centers-1": 0.688,
+   "notch-widths-1": 0.254,
+   "etched-GaN-thickness": 0.673
+  }
+ },
+ {
+  "trial": 396,
+  "N500_D_dual_2p3": 4.581737410580283,
+  "search_D_2p3": 4.6333671744,
+  "params": {
+   "period-0": 0.793,
+   "period-1": 0.911,
+   "ribbon-centers-0": 0.102,
+   "ribbon-widths-0": 0.12,
+   "ribbon-centers-1": 0.502,
+   "ribbon-widths-1": 0.11,
+   "notch-centers-0": 0.236,
+   "notch-widths-0": 0.283,
+   "notch-centers-1": 0.688,
+   "notch-widths-1": 0.26,
+   "etched-GaN-thickness": 0.674
+  }
+ },
+ {
+  "trial": 400,
+  "N500_D_dual_2p3": 4.573404766617797,
+  "search_D_2p3": 4.6513656072,
+  "params": {
+   "period-0": 0.792,
+   "period-1": 0.909,
+   "ribbon-centers-0": 0.102,
+   "ribbon-widths-0": 0.12,
+   "ribbon-centers-1": 0.501,
+   "ribbon-widths-1": 0.109,
+   "notch-centers-0": 0.235,
+   "notch-widths-0": 0.281,
+   "notch-centers-1": 0.688,
+   "notch-widths-1": 0.257,
+   "etched-GaN-thickness": 0.671
+  }
+ }
+]
