@@ -745,6 +745,30 @@ consumed what it needs from the checkpoint).
 - [ ] Remove the production run's Pod-side checkpoint/log/results files once the N=500
       re-validation is done and local copies are confirmed sufficient (see storage-hygiene
       note above)
+- [x] **Completed 2026-12-08: angle-robust sloped re-optimization**: the objective is the mean D_dual over 2.3 / 2.55 / 2.8°
+      taper. It was motivated by the SHG SEM re-analysis putting narrow-trench tapers at 2.6–2.8°. Otherwise it used the
+      2026-10 settings, with base trench ≥ 0 at 2.8°.
+      - Write-up: `results/production_run_results/2026-11-10/robust_SUMMARY.md`. Winner details are in
+        `robust_winner_parameters.md`, the timeline in `progress_log.md`, and a to-scale geometry sketch in
+        `robust_trial206_geometry.{png,pdf}` (`S4/plot_robust_trial206_geometry.py`). Git-tracked copies of the
+        three .md files are in `docs/2026-11-robust/`; `results/` itself stays out of git.
+      - Code: `S4/robust_common.py` and the `robust_*` / `D_opt_robust_production` / `validate_robust_top12_N500` scripts.
+        On Pod it ran from `~/meta-LED_optimization/robust_2026-11/` with frozen module copies, so its heatmap PNGs
+        have the mirrored-ky bug below.
+      - Search 549257: 232 trials (2026-10 top-12 as seeds + 55 Sobol + 165 BoTorch) at N=300, 401 h, 0 errors.
+        Top-12 × 3-angle N=500 validation: 549259–61.
+      - **Winner trial 206, N=500 mean 4.4079** (4.685 / 4.467 / 4.071). It was search rank 4, and 207/99/193/197/215/213 are
+        within 1%: all 12 form one basin within 1.5%. Parameters (µm): period 0.797/0.919, ribbon centers/widths
+        0.103/0.106 and 0.505/0.110, notch centers/widths 0.254/0.293 and 0.681/0.258, etched-GaN 0.663.
+      - Trial 428 (the 2026-10 winner) scores 4.657 / 3.811 / 2.110 (mean 3.526). Trial 206 is +25% on the mean,
+        equal at 2.3°, and ~2× at 2.8°.
+      - **Angle sweep** (549262): 0/2.05/2.3/2.55/2.8/3.05/3.3° → 2.63/4.05/4.68/4.47/4.07/2.68/1.53. D_dual stays ≥4 over
+        ~2.05–2.8° (trial 428: ~0.3°), but it is still steep beyond 3°.
+      - **OAT ±5 nm** at 2.55° (549263–5): period-0 −11.9% (+1 nm already −4.4%). Everything else is ≤3.1%; notch
+        dimensions are ≤0.5%.
+      - **MC** (549266): 20 draws, ±5 nm on ribbon/notch widths, etch and period-0. Mean −6.3%, worst −11.6%.
+      - All 50 Pod outputs were copied to stage subfolders (`search/`, `validation/`, `followup/`, `oat/`, `mc/`), md5-verified,
+        then removed from Pod 2026-12-08 (`.py`/`.sbatch`/frozen modules kept).
 
 See also: `S4/symmetric_notch_dOpt.py`, `S4/smoke_test_FoM.py`, `S4/D_opt_symmetric_production.py`,
 `S4/plot_best_trial_heatmap.py`, `S4/validate_top10_N500.py`,
